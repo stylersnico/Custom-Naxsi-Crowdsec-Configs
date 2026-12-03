@@ -36,8 +36,11 @@ BasicRule wl:0 "mz:$BODY_VAR:password";
 ## ===== ASSETS STATIQUES ===============================================
 # Chunks Vite/Webpack hashés (--, Update, 0x, Select...) sous /dist, /core,
 # /apps/*, /custom_apps/*, /js, /css... ; .php exclu. Couvre aussi ?v=hash.
-BasicRule wl:0 "mz:$URL_X:^/[a-z_]+/.*\.(?!php)[a-z0-9]{1,6}$|URL";
-BasicRule wl:0 "mz:$URL_X:^/[a-z_]+/.*\.(?!php)[a-z0-9]{1,6}$|ARGS";
+# Only the rules that chunk names trip (1000 SQL keywords, 1002 0x, 1007 --), and on
+# ?v= only. wl:0 turned naxsi off for any route ending in ".x", app routes included
+# (/apps/<app>/api/items/42.x reaches the item 42: int route parameters are cast).
+BasicRule wl:1000,1002,1007 "mz:$URL_X:^/[a-z_]+/.*\.(?!php)[a-z0-9]{1,6}$|URL";
+BasicRule wl:1000,1002,1007 "mz:$URL_X:^/[a-z_]+/.*\.(?!php)[a-z0-9]{1,6}$|$ARGS_VAR_X:^v$";
 # Icônes SVG dynamiques (/svg/core/actions/x?color=...)
 BasicRule wl:0 "mz:$URL_X:^/(index\.php/)?svg/|URL";
 BasicRule wl:0 "mz:$URL_X:^/(index\.php/)?svg/|ARGS";
