@@ -8,7 +8,7 @@ The goal of this repository is to provide a hardened reverse-proxy in front of e
 
 * Naxsi WAF (core rules + per-app hand-written/community whitelists)
 * Per-vhost connection & request rate limiting
-* Per-vhost error/WAF logging, plus a 1h self-cleaning access log feeding CrowdSec (see below)
+* Per-vhost error/WAF logging, plus a per-vhost access log feeding CrowdSec (see below)
 * [CrowdSec](https://crowdsec.net) behavioral IP banning on top of Naxsi's per-request filtering, enforced at the firewall (PF)
 * A shared, locally-served Naxsi "request denied" page
 * Global security headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, ...) that always win over whatever the backend sends, via `proxy_hide_header`
@@ -26,7 +26,7 @@ Reverse-NGINX/
 ├── nginx.conf              # main config: modules, TLS, global headers, rate/conn zones
 ├── sites-enabled/          # one vhost per app
 ├── naxsi/                  # naxsi_core.rules + per-app whitelists
-├── newsyslog.conf.d/       # hourly, zero-retention rotation for the access logs below
+├── newsyslog.conf.d/       # daily rotation of the nginx logs, 7 days kept
 └── errors/                 # shared naxsi_denied.html
 CrowdSec/
 ├── acquis.yaml              # detection engine: reads every vhost's access.log
@@ -69,10 +69,10 @@ Naxsi filters individual requests; it has no memory across requests. CrowdSec cl
 client → PF (drops IPs CrowdSec banned) → nginx + Naxsi (per-request filtering) → backends
                      ▲
                      │ reads decisions from
-              CrowdSec detection engine ← acquis.yaml ← each vhost's 1h access.log
+              CrowdSec detection engine ← acquis.yaml ← each vhost's access.log
 ```
 
-* **Access logs are new and deliberately short-lived.** This repo previously ran with `access_log off` everywhere - CrowdSec's stock `crowdsecurity/nginx` parser needs them (its scenarios key off status codes/paths/user-agents that only appear in access logs, not `naxsi_error.log`). Each vhost now logs in the standard `combined` format to its own `access.log`, rotated hourly with zero archives kept (`Reverse-NGINX/newsyslog.conf.d/nginx-access.conf`) - so at most ~1h of traffic ever exists on disk, purely as CrowdSec's input, not as a retained record.
+* **Access logs are new and kept one week.** This repo previously ran with `access_log off` everywhere - CrowdSec's stock `crowdsecurity/nginx` parser needs them (its scenarios key off status codes/paths/user-agents that only appear in access logs, not `naxsi_error.log`). Each vhost now logs in the standard `combined` format to its own `access.log`, rotated every day at midnight with 7 gzip copies kept (`Reverse-NGINX/newsyslog.conf.d/nginx-access.conf`). A week is enough to review a simulated ban or a naxsi block after the fact, without keeping a long traffic record.
 * **The bouncer (the part that actually blocks) is the PF firewall bouncer, not the nginx Lua bouncer**, even though this build has `ngx_http_lua_module` available. CrowdSec's official nginx bouncer (`cs-nginx-bouncer`) is only tested upstream on Debian/Ubuntu and installed via an apt-based script - there's no verified FreeBSD porting path for it, and guessing at its internal Lua API on a config that fronts all 12 apps wasn't worth the risk. `crowdsec-firewall-bouncer` is an official FreeBSD package (`pkg install crowdsec-firewall-bouncer`) with a documented `mode: pf`, so that's what's wired up - it bans at the network layer, which also protects everything else on this box, not just HTTP.
 
 ### Setup
