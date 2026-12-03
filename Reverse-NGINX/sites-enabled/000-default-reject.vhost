@@ -1,0 +1,9 @@
+# Catch-all for TLS on 443: a client whose SNI names none of our vhosts (or
+# sends no SNI, e.g. https://<IP>/) is refused during the handshake, so it never
+# reaches a naxsi vhost with a made-up Host header. A request whose Host does
+# not match any server_name behind a valid SNI lands here too and is dropped.
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+    return 444;
+}
