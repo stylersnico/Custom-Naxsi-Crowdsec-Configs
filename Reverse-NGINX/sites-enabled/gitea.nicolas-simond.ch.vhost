@@ -43,6 +43,16 @@ location ~ ^/.*/(info/refs|git-upload-pack|git-receive-pack)$ {
     deny all;
 }
 
+location ~ /\.git {
+    allow 192.168.1.0/24;
+    deny all;
+}
+
+location ~ \.(git|git/) {
+    allow 192.168.1.0/24;
+    deny all;
+}
+
 # REST/LFS API: no community-validated naxsi ruleset exists for Gitea,
 # and API payloads (diffs, code, LFS pointers) are prone to false
 # positives against generic core rules - left unscanned for now.
