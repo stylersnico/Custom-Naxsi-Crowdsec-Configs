@@ -11,19 +11,8 @@ server {
         access_log /var/log/nginx/wiki.abyssproject.net/access.log combined;
         limit_conn conn_wiki 500;
 
-        #Common headers for security
-        more_set_headers "Content-Security-Policy : default-src https: data: 'unsafe-inline' 'unsafe-eval' always";
-        more_set_headers "Permissions-Policy: geolocation=();midi=();notifications=();push=();sync-xhr=();microphone=();camera=();magnetometer=();gyroscope=();speaker self;vibrate=();fullscreen self;payment=();;"
-        more_set_headers "Strict-Transport-Security : max-age=15552000; includeSubDomains; preload";
-        more_set_headers "X-Frame-Options : SAMEORIGIN";
-        more_set_headers "X-Xss-Protection : 1; mode=block";
-        more_set_headers "X-Content-Type-Options : nosniff";
-        more_set_headers "Referrer-Policy : strict-origin-when-cross-origin";
-        more_set_headers "Server : Follow the white rabbit.";
-        more_set_headers "Cross-Origin-Opener-Policy : same-origin"
-        more_set_headers "Cross-Origin-Embedder-Policy : unsafe-none"
-        more_set_headers "Origin-Agent-Cluster : ?1"
-        more_set_headers "Permissions-Policy : accelerometer=(), ambient-light-sensor=(), autoplay=(), battery=(), camera=(), clipboard-read=(), clipboard-write=(), display-capture=(), document-domain=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(),  magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), speaker-selection=(), sync-xhr=(), usb=(), xr-spatial-tracking=()";
+        # Security headers: inherited from nginx.conf (http level), which keeps
+        # the stricter X-Frame-Options / Referrer-Policy sent by Wiki.js.
 
 
     include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;

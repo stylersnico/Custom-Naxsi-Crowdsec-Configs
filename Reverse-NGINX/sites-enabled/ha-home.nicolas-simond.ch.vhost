@@ -63,8 +63,8 @@ server {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "Upgrade";
-            more_set_headers "X-Frame-Options : always";
-	    more_set_headers "Content-Security-Policy : default-src https: data: 'unsafe-inline' 'unsafe-eval' always; connect-src https: wss: 'self'" always";
+            more_set_headers "X-Frame-Options: SAMEORIGIN";
+	    more_set_headers "Content-Security-Policy: default-src https: data: 'unsafe-inline' 'unsafe-eval'; connect-src https: wss: 'self'";
         }
 
         location / {
@@ -75,8 +75,8 @@ server {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "Upgrade";
-            more_set_headers "X-Frame-Options : always";
-	    more_set_headers "Content-Security-Policy : default-src https: data: 'unsafe-inline' 'unsafe-eval' always; connect-src https: wss: 'self'" always";
+            more_set_headers "X-Frame-Options: SAMEORIGIN";
+	    more_set_headers "Content-Security-Policy: default-src https: data: 'unsafe-inline' 'unsafe-eval'; connect-src https: wss: 'self'";
 
         }
 
@@ -87,7 +87,7 @@ server {
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
-            more_set_headers "X-Frame-Options : always";
-            more_set_headers "Content-Security-Policy : default-src https: data: 'unsafe-inline' 'unsafe-eval' always; connect-src https: wss: 'self'" always";
+            more_set_headers "X-Frame-Options: SAMEORIGIN";
+            more_set_headers "Content-Security-Policy: default-src https: data: 'unsafe-inline' 'unsafe-eval'; connect-src https: wss: 'self'";
         }
 }
