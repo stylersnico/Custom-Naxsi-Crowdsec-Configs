@@ -76,11 +76,15 @@ server {
         # WP core's own JS/CSS batch-loading endpoints, hit on every
         # wp-admin page load. Their load[chunk_N] value is a WP-generated
         # list of every installed plugin's script/style handles -
-        # unenumerable, changes as plugins are added/removed, and not
-        # attacker-reachable content worth scanning (wp-admin only,
-        # already behind auth). Naxsi bypassed entirely here rather than
-        # whitelisted field-by-field.
+        # unenumerable, changes as plugins are added/removed. Naxsi is
+        # bypassed here rather than whitelisted field-by-field.
+        # WordPress serves them WITHOUT authentication, and each request
+        # makes PHP concatenate up to ~180 core scripts (CVE-2018-6389,
+        # never fixed in core). The cookie check only turns away clients that
+        # do not even send one (a fake cookie passes): the real guard is limit_req.
         location ~ ^/wp-admin/load-(styles|scripts)\.php$ {
+            if ($http_cookie !~ "wordpress_logged_in_") { return 403; }
+            limit_req zone=login burst=60 nodelay;
             client_max_body_size 512M;
             proxy_ssl_server_name on;
             proxy_ssl_session_reuse on;
