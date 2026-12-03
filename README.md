@@ -132,6 +132,10 @@ nginx -t && service nginx reload
 
 --------
 
+## Security audit
+
+See [SECURITY-AUDIT.md](SECURITY-AUDIT.md): the findings fixed after a review of this configuration, with the attack each one allowed and how the fix was checked.
+
 ## Known limitations
 
 * Nextcloud's own admin security panel may still warn about HSTS - that check hits a separate local web server on the Nextcloud host itself, outside this repo.
