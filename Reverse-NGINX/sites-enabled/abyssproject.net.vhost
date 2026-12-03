@@ -14,7 +14,7 @@ server {
         # (MainRule is only valid at http level). CheckRule "$ATTACK/$UWA
         # >= 8" BLOCK; below is what actually enforces it for this vhost.
 
-        include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+        include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
         # Block direct access to sensitive files regardless of backend config.
         location ~* /(wp-config\.php|xmlrpc\.php~|readme\.html|license\.txt|wp-config-sample\.php)$ {

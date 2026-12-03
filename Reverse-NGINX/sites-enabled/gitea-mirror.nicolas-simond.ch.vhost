@@ -12,7 +12,7 @@ server {
         access_log /var/log/nginx/gitea-mirror.nicolas-simond.ch/access.log combined;
         limit_conn conn_gitea_mirror 500;
 
-        include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+        include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
         # Naxsi only runs on the login/auth path below (the one real
         # unauthenticated attack surface); everything else requires a

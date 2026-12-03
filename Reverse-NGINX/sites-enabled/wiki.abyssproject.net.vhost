@@ -15,7 +15,7 @@ server {
         # the stricter X-Frame-Options / Referrer-Policy sent by Wiki.js.
 
 
-    include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+    include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
     # /graphql is Wiki.js's whole app API (query/content/title/... every
     # field is free-form JSON, three fields already had to be whitelisted

@@ -18,7 +18,7 @@ server {
         # \"conn_nextcloud\"").
         limit_conn conn_nextcloud 800;
 
-        include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+        include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
         # WebDAV sync/CalDAV/CardDAV (desktop/mobile clients, file sync):
         # PROPFIND/PUT bodies are raw XML, incompatible with generic

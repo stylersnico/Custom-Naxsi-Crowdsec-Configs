@@ -21,7 +21,7 @@ server {
         return 403;
     }
 
-    include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+    include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
     location = /login {
         limit_req zone=login burst=20 nodelay;

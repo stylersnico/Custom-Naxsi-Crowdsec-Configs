@@ -32,7 +32,7 @@ server {
     access_log /var/log/nginx/ha-home.nicolas-simond.ch/access.log combined;
     limit_conn conn_ha 500;
 
-    include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+    include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
     proxy_buffering off;
 

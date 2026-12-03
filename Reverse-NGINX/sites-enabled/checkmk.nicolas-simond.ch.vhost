@@ -11,7 +11,7 @@ server {
     access_log /var/log/nginx/checkmk.nicolas-simond.ch/access.log combined;
     limit_conn conn_checkmk 500;
 
-    include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+    include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
     # CheckMK's authenticated app surface (wato.py, view.py, ajax_*.py,
     # widget_*.py, sidebar_snapin.py, the dashboard API, ...) passes

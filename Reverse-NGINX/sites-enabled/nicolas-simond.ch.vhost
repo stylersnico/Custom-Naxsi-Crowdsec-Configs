@@ -17,7 +17,7 @@ server {
             return 405;
         }
 
-        include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+        include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
         location / {
         client_max_body_size 1M;

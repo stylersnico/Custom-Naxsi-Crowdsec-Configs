@@ -21,7 +21,7 @@ server {
 
     client_max_body_size 200M;
 
-    include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+    include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
     # Naxsi only runs on the GPG challenge-response login flow below
     # (the one real unauthenticated attack surface) - the whitelist

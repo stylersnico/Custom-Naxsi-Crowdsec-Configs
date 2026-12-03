@@ -15,7 +15,7 @@ server {
   client_max_body_size 40M;
   server_tokens off;
 
-  include /usr/local/etc/nginx/naxsi/naxsi_denied.conf;
+  include /usr/local/etc/nginx/naxsi/naxsi_denied403.conf;
 
 # Naxsi only runs on the login endpoint below (the one real
 # unauthenticated attack surface) - same "login only" model as
