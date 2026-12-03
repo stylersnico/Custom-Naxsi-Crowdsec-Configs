@@ -97,6 +97,24 @@ pkg install crowdsec crowdsec-firewall-bouncer
 
 Verify with `cscli decisions list`, `cscli metrics`, and `pfctl -t crowdsec-blacklists -T show`.
 
+### Keeping bans to a minimum
+
+All admin access goes through the same few IPs, and an eager ban locks the owner out of every app at once. So bans are introduced carefully:
+
+1. **Your own IPs go in an allowlist first.** Use a LAPI allowlist, not a parser whitelist (`s02-enrich`). A parser whitelist only stops local scenarios. An allowlist also overrides the community blocklists (CAPI and lists), so your office IP is never dropped by pf because it showed up in a shared list. The values below are documentation examples: put your own office IPs and LAN ranges there.
+   ```bash
+   cscli allowlists create trusted -d "Admin IPs, never banned"
+   cscli allowlists add trusted 203.0.113.10 192.0.2.0/24 -d "office, LAN"
+   cscli allowlists check 203.0.113.10
+   ```
+2. **Local scenarios start in simulation.** They still raise alerts, shown as `(simul)ban` in `cscli alerts list`, but nothing reaches pf:
+   ```bash
+   cscli simulation enable --global
+   ```
+   Review the simulated bans for a few days. Then take a short list of scenarios out of simulation, one by one, while the global switch stays on (`cscli simulation disable crowdsecurity/http-probing`), and shorten the ban duration in `profiles.yaml` (`duration: 4h`).
+3. **Community blocklists stay active.** Simulation does not apply to CAPI or lists decisions: those keep feeding the `crowdsec-blacklists` tables, which is the main value of CrowdSec here.
+4. **Only the nginx access logs are acquired.** `acquis.yaml` reads nothing else: sshd and the rest of the box are not reachable from the Internet, so their scenarios would only ever ban internal addresses.
+
 --------
 
 ## Deployment
