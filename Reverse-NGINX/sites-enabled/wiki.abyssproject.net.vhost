@@ -22,6 +22,9 @@ server {
     # entirely). Mutations require auth, so bypass naxsi here entirely
     # instead of continuing to whitelist field-by-field.
     location = /graphql {
+        # The login mutation goes through /graphql (several attempts per
+        # request with aliases): login zone on the whole endpoint.
+        limit_req zone=login burst=30 nodelay;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_pass http://192.168.1.10:3000;

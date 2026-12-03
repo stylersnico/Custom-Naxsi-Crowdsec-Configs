@@ -22,7 +22,10 @@ server {
 # CheckMK/Grafana/Home Assistant/Passbolt, applied here preemptively
 # rather than scanning media streaming traffic (which naxsi has no
 # business inspecting anyway).
-location = /jellyfin/Users/AuthenticateByName {
+# Case-insensitive like Jellyfin's routing: /jellyfin/users/authenticatebyname
+# used to fall into location /jellyfin, without naxsi or the login zone.
+# Also covers Quick Connect, the password-reset PIN and /Users/{id}/Authenticate.
+location ~* ^/jellyfin/users/(authenticatebyname|authenticatewithquickconnect|forgotpassword(/pin)?|[^/]+/authenticate)/?$ {
     limit_req zone=login burst=20 nodelay;
 
     SecRulesEnabled;

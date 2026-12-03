@@ -8,6 +8,14 @@ map $http_user_agent $block_bot {
 # plain browsing (error_log: "limiting requests... by zone \"gitea\"").
 limit_req_zone $binary_remote_addr zone=gitea:10m rate=50r/s;
 
+# API calls that carry a password (Basic auth) get the login rate. Token calls
+# (Authorization: token/Bearer) have an empty key and are not counted.
+map $http_authorization $gitea_basic_key {
+    "~*^Basic " $binary_remote_addr;
+    default "";
+}
+limit_req_zone $gitea_basic_key zone=gitea_basic:10m rate=60r/m;
+
 server {
     listen 443 ssl;
     http2 on;
@@ -40,6 +48,7 @@ location ~ ^/.*/(info/refs|git-upload-pack|git-receive-pack)$ {
 # positives against generic core rules - left unscanned for now.
 location ~ ^/api/ {
         limit_req zone=gitea burst=150 nodelay;
+        limit_req zone=gitea_basic burst=20 nodelay;
         client_max_body_size 512M;
         proxy_pass http://192.168.1.10:3333;
         proxy_set_header Connection $http_connection;
@@ -49,6 +58,29 @@ location ~ ^/api/ {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
 }
+
+    # Sign-in, 2FA, account linking, sign-up and password reset: same as
+    # location /, plus the login zone (Gitea has no lockout of its own).
+    location ~ ^/user/(login|two_factor|webauthn|link_account|sign_up|forgot_password|recover_account) {
+        limit_req zone=login burst=20 nodelay;
+        limit_req zone=gitea burst=150 nodelay;
+        client_max_body_size 512M;
+        SecRulesEnabled;
+        CheckRule "$SQL >= 8" BLOCK;
+        CheckRule "$RFI >= 8" BLOCK;
+        CheckRule "$TRAVERSAL >= 4" BLOCK;
+        CheckRule "$EVADE >= 4" BLOCK;
+        CheckRule "$UPLOAD >= 8" BLOCK;
+        CheckRule "$XSS >= 8" BLOCK;
+        include /usr/local/etc/nginx/naxsi/gitea_whitelist.rules;
+        proxy_pass http://192.168.1.10:3333;
+        proxy_set_header Connection $http_connection;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
         location / {
         limit_req zone=gitea burst=150 nodelay;
