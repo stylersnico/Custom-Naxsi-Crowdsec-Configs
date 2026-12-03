@@ -20,8 +20,11 @@ BasicRule wl:0 "mz:$HEADERS_VAR:authorization";
 # Referer = URLs Nextcloud avec ?dir=/chemin/arbitraire
 BasicRule wl:0 "mz:$HEADERS_VAR:referer";
 
-# Content-type non reconnu par naxsi (OCS, XML DAV, JSON divers)
-BasicRule wl:11 "mz:BODY";
+# Corps que naxsi ne sait pas lire (règle interne 11) : seulement pour le DAV.
+# La location DAV du vhost n'a pas naxsi ; ces lignes restent valables si
+# elle l'obtient. Ailleurs, un content-type inconnu est bloqué (403).
+BasicRule wl:11 "mz:$URL_X:^/remote\.php/(web)?dav|BODY";
+BasicRule wl:11 "mz:$URL_X:^/public\.php/(web)?dav|BODY";
 
 # Noms de paramètres avec [] (shareTypes[]=0, files[]=...)
 BasicRule wl:1310,1311 "mz:ARGS|NAME";
