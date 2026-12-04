@@ -62,3 +62,13 @@ BasicRule wl:1100,1101 "mz:$URL:/wp-json/oembed/1.0/embed|$ARGS_VAR:url";
 
 # RSS feed: feed reader cookie with "0x" (1002) and commas (1015), $SQL:22.
 BasicRule wl:1002,1015 "mz:$URL:/feed/|$HEADERS_VAR:cookie";
+
+# Post editor autosave through the heartbeat (admin-ajax.php): the title is
+# sent as data[wp_autosave][post_title], a name upstream's post_title rule
+# does not cover. Commas (1015) in a title reach $SQL 8. Same ids as upstream.
+BasicRule wl:1000,1010,1011,1013,1015,1200,1310,1311 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][post_title]";
+
+# Media modal (admin-ajax.php): attachment[url] holds a full URL (1101).
+# Upstream whitelists it as attachment%5burl%5d, but naxsi matches the decoded
+# name, so that rule never applies.
+BasicRule wl:1100,1101 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:attachment[url]";
