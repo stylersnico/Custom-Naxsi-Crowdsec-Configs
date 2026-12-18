@@ -72,3 +72,17 @@ BasicRule wl:1000,1010,1011,1013,1015,1200,1310,1311 "mz:$URL:/wp-admin/admin-aj
 # Upstream whitelists it as attachment%5burl%5d, but naxsi matches the decoded
 # name, so that rule never applies.
 BasicRule wl:1100,1101 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:attachment[url]";
+
+# WP 7.x media finalize (/wp-json/wp/v2/media/<id>/finalize): the JSON body
+# lists the client-generated sub-sizes, whose file names ("name-300x186.png")
+# contain "0x" (1002) whenever the width ends in 0. Four of them reach $SQL 8.
+BasicRule wl:1002 "mz:$URL_X:^/wp-json/wp/v2/media/[0-9]+/finalize$|$BODY_VAR_X:^(file|original_image)$";
+
+# Media delete from the block editor: apiFetch sends DELETE as POST with
+# X-HTTP-Method-Override and an empty JSON body, which naxsi flags as invalid JSON (15) or empty POST (16).
+BasicRule wl:15,16 "mz:$URL_X:^/wp-json/wp/v2/media/[0-9]+$|BODY";
+
+# Post editor autosave through the heartbeat (admin-ajax.php): the content is
+# sent as data[wp_autosave][content], a name upstream's wl:0 on "content" does
+# not cover. SQL keywords in an article (1000) block every autosave.
+BasicRule wl:0 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][content]";
