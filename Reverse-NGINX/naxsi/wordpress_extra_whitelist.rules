@@ -82,7 +82,9 @@ BasicRule wl:1002 "mz:$URL_X:^/wp-json/wp/v2/media/[0-9]+/finalize$|$BODY_VAR_X:
 # X-HTTP-Method-Override and an empty JSON body, which naxsi flags as invalid JSON (15) or empty POST (16).
 BasicRule wl:15,16 "mz:$URL_X:^/wp-json/wp/v2/media/[0-9]+$|BODY";
 
-# Post editor autosave through the heartbeat (admin-ajax.php): the content is
-# sent as data[wp_autosave][content], a name upstream's wl:0 on "content" does
-# not cover. SQL keywords in an article (1000) block every autosave.
+# Post editor autosave through the heartbeat (admin-ajax.php): the content and
+# excerpt are sent as data[wp_autosave][content|excerpt], names that the wl:0 on
+# "content" (upstream) and "excerpt" (above) do not cover. SQL keywords (1000)
+# and commas (1015) in an article block every autosave.
 BasicRule wl:0 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][content]";
+BasicRule wl:0 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][excerpt]";
