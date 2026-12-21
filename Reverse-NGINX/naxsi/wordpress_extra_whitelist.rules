@@ -88,3 +88,18 @@ BasicRule wl:15,16 "mz:$URL_X:^/wp-json/wp/v2/media/[0-9]+$|BODY";
 # and commas (1015) in an article block every autosave.
 BasicRule wl:0 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][content]";
 BasicRule wl:0 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:data[wp_autosave][excerpt]";
+
+# Comments screen (/wp-admin/edit-comments.php): every bulk action (approve,
+# spam, trash, delete...) sends the ticked comments as delete_comments[], a
+# name containing the SQL keyword "delete" (1000, $SQL 4 per comment): two
+# ticked comments reach 8 and the action was blocked (2026-12-21).
+BasicRule wl:1000 "mz:$URL:/wp-admin/edit-comments.php|$ARGS_VAR:delete_comments[]|NAME";
+
+# Comment Quick Edit (admin-ajax.php, action=edit-comment): an apostrophe
+# (1013) or other name punctuation in the author name ("O'Neil") blocked the save.
+BasicRule wl:1010,1011,1013,1015 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:newcomment_author";
+# Same form: the author website field is a full URL (1100/1101).
+BasicRule wl:1100,1101 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:newcomment_author_url";
+# Full comment edit form (comment.php, action=editedcomment): same two fields.
+BasicRule wl:1010,1011,1013,1015 "mz:$URL:/wp-admin/comment.php|$BODY_VAR:newcomment_author";
+BasicRule wl:1100,1101 "mz:$URL:/wp-admin/comment.php|$BODY_VAR:newcomment_author_url";
