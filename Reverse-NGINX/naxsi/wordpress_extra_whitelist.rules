@@ -103,3 +103,9 @@ BasicRule wl:1100,1101 "mz:$URL:/wp-admin/admin-ajax.php|$BODY_VAR:newcomment_au
 # Full comment edit form (comment.php, action=editedcomment): same two fields.
 BasicRule wl:1010,1011,1013,1015 "mz:$URL:/wp-admin/comment.php|$BODY_VAR:newcomment_author";
 BasicRule wl:1100,1101 "mz:$URL:/wp-admin/comment.php|$BODY_VAR:newcomment_author_url";
+
+# WP 7.x uploads through the REST API (block editor, media library):
+# POST /wp-json/wp/v2/media carries the file in the body. A file larger than
+# client_body_buffer_size (1m) triggers internal rule 2 (big request, body not
+# inspectable), as async-upload.php does (whitelisted in wordpress_whitelist).
+BasicRule wl:2 "mz:$URL:/wp-json/wp/v2/media|BODY";
